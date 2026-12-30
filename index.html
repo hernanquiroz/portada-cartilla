@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alegria de Leer - Portada Animada</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #2b3a4a 0%, #121820 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: sans-serif;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    /* Contenedor principal con la misma proporción de la portada */
+    .portada-wrapper {
+      position: relative;
+      width: min(520px, 92vw);
+      aspect-ratio: 800 / 1280;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.75), 0 0 0 4px #e8d8b8;
+      background: #87ceeb;
+      user-select: none;
+    }
+
+    /* Imagen base */
+    .base-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      position: relative;
+      z-index: 2;
+      animation: respiracionLibro 4s ease-in-out infinite;
+    }
+
+    /* Capas recortadas que heredan la imagen de fondo para coincidir pixel a pixel */
+    .layer {
+      position: absolute;
+      inset: 0;
+      background-image: url('portada.jpg');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* ================= BANDERAS ================= */
+    .flag {
+      z-index: 4;
+      filter: url(#waveFlag);
+      transform-origin: left center;
+      animation: flameoSuave 3s ease-in-out infinite alternate;
+    }
+
+    /* Bandera de Colombia (izquierda) */
+    .flag-colombia {
+      clip-path: polygon(23% 24%, 55% 23%, 58% 35%, 28% 39%);
+    }
+
+    /* Bandera Enseñanza Deleitable (centro) */
+    .flag-ensenanza {
+      clip-path: polygon(44% 39%, 72% 31%, 78% 40%, 53% 49%);
+      animation-delay: -0.8s;
+      z-index: 3;
+    }
+
+    /* Bandera Escuela Activa (derecha) */
+    .flag-activa {
+      clip-path: polygon(67% 31%, 97% 30%, 95% 43%, 70% 45%);
+      animation-delay: -1.5s;
+    }
+
+    /* ================= CHICOS MARCHANDO ================= */
+    .kid {
+      z-index: 5;
+      transform-origin: 50% 88%;
+      animation: marchar 0.6s ease-in-out infinite alternate;
+    }
+
+    /* Recortes aproximados de cada personaje */
+    .kid-1 { clip-path: polygon(0% 52%, 16% 52%, 19% 72%, 18% 88%, 4% 88%, 1% 70%); animation-delay: 0s; }
+    .kid-2 { clip-path: polygon(15% 54%, 30% 56%, 31% 75%, 27% 87%, 16% 86%, 17% 70%); animation-delay: -0.15s; }
+    .kid-3 { clip-path: polygon(27% 55%, 40% 56%, 38% 75%, 35% 86%, 25% 86%, 27% 70%); animation-delay: -0.3s; }
+    .kid-4 { clip-path: polygon(37% 50%, 52% 52%, 51% 75%, 46% 87%, 36% 86%, 37% 68%); animation-delay: -0.45s; }
+    .kid-5 { clip-path: polygon(46% 52%, 64% 54%, 63% 75%, 59% 86%, 45% 86%, 47% 68%); animation-delay: -0.2s; }
+    .kid-6 { clip-path: polygon(60% 53%, 76% 53%, 77% 75%, 72% 87%, 60% 87%, 61% 68%); animation-delay: -0.35s; }
+    .kid-7 { clip-path: polygon(74% 56%, 89% 58%, 88% 76%, 84% 86%, 73% 86%, 75% 70%); animation-delay: -0.1s; }
+    .kid-8 { clip-path: polygon(84% 58%, 100% 59%, 100% 87%, 86% 88%, 84% 73%); animation-delay: -0.5s; }
+
+    /* ================= ANIMACIONES ================= */
+    @keyframes marchar {
+      0% {
+        transform: translateY(0px) rotate(-1.2deg) scaleY(1);
+      }
+      50% {
+        transform: translateY(-3px) rotate(0deg) scaleY(1.01);
+      }
+      100% {
+        transform: translateY(-5px) rotate(1.4deg) scaleY(1.02);
+      }
+    }
+
+    @keyframes flameoSuave {
+      0% {
+        transform: skewY(-1deg) scale(1.005);
+      }
+      100% {
+        transform: skewY(1.5deg) scale(1.015);
+      }
+    }
+
+    @keyframes respiracionLibro {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.006); }
+    }
+
+    /* ================= PARTÍCULAS Y NOTAS MUSICALES ================= */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .nota {
+      position: absolute;
+      font-size: 22px;
+      color: #fff8dc;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 10px #ffd700;
+      opacity: 0;
+      animation: subirNota 2.6s linear forwards;
+    }
+
+    @keyframes subirNota {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.5) rotate(0deg);
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), -90px) scale(1.3) rotate(var(--rot));
+      }
+    }
+
+    /* Pájaros animados */
+    .pajaro {
+      position: absolute;
+      font-size: 11px;
+      color: #1a1a1a;
+      opacity: 0.75;
+      animation: volarPajaro 9s linear infinite;
+    }
+
+    @keyframes volarPajaro {
+      0% { transform: translate(-30px, 0) scaleY(1); }
+      50% { transform: translate(260px, -18px) scaleY(0.6); }
+      100% { transform: translate(560px, 10px) scaleY(1); }
+    }
+
+    /* Controles */
+    .controles {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: rgba(255,255,255,0.08);
+      padding: 10px 18px;
+      border-radius: 30px;
+      backdrop-filter: blur(8px);
+      color: #f0e6d2;
+      font-size: 14px;
+    }
+
+    button {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    button:hover {
+      background: #ff4d5a;
+      transform: scale(1.05);
+    }
+
+    .pausado * {
+      animation-play-state: paused !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Filtro SVG para hacer ondular las banderas como tela real -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="waveFlag" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.045" numOctaves="2" result="noise">
+          <animate 
+            attributeName="baseFrequency" 
+            values="0.018 0.045; 0.024 0.065; 0.018 0.045" 
+            dur="2.4s" 
+            repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="portada-wrapper" id="escena">
+    <!-- Imagen original -->
+    <img src="portada.jpg" alt="Alegría de Leer" class="base-img">
+
+    <!-- Capas de banderas -->
+    <div class="layer flag flag-ensenanza"></div>
+    <div class="layer flag flag-colombia"></div>
+    <div class="layer flag flag-activa"></div>
+
+    <!-- Capas de los chicos -->
+    <div class="layer kid kid-1"></div>
+    <div class="layer kid kid-2"></div>
+    <div class="layer kid kid-3"></div>
+    <div class="layer kid kid-4"></div>
+    <div class="layer kid kid-5"></div>
+    <div class="layer kid kid-6"></div>
+    <div class="layer kid kid-7"></div>
+    <div class="layer kid kid-8"></div>
+
+    <!-- Capa de efectos (notas y pájaros) -->
+    <div class="fx-layer" id="fxLayer">
+      <span class="pajaro" style="top:26%; left:10%; animation-delay: 0s;">v</span>
+      <span class="pajaro" style="top:32%; left:20%; animation-delay: -3s;">v</span>
+      <span class="pajaro" style="top:40%; left:32%; animation-delay: -6s;">v</span>
+    </div>
+  </div>
+
+  <div class="controles">
+    <button id="btnToggle">Pausar / Reanudar</button>
+    <span>🎶 Marcha escolar activa</span>
+  </div>
+
+  <script>
+    const fxLayer = document.getElementById('fxLayer');
+    const escena = document.getElementById('escena');
+    const btnToggle = document.getElementById('btnToggle');
+
+    // Puntos de origen de los instrumentos (en % respecto a la portada)
+    const instrumentos = [
+      { x: 23, y: 63, color: '#ffd700' }, // Pandereta/maraca niño 2
+      { x: 34, y: 64, color: '#ffb703' }, // Instrumento niño 3
+      { x: 53, y: 59, color: '#90e0ef' }, // Flauta niña 5
+      { x: 69, y: 59, color: '#ffd166' }  // Trompeta niño 6
+    ];
+
+    const simbolos = ['♪', '♫', '♩', '♬'];
+
+    function crearNota() {
+      const inst = instrumentos[Math.floor(Math.random() * instrumentos.length)];
+      const nota = document.createElement('span');
+      nota.className = 'nota';
+      nota.textContent = simbolos[Math.floor(Math.random() * simbolos.length)];
+      nota.style.left = (inst.x + (Math.random() * 4 - 2)) + '%';
+      nota.style.top = (inst.y + (Math.random() * 4 - 2)) + '%';
+      nota.style.color = inst.color;
+      nota.style.setProperty('--dx', (Math.random() * 50 - 25) + 'px');
+      nota.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
+
+      fxLayer.appendChild(nota);
+
+      setTimeout(() => {
+        nota.remove();
+      }, 2600);
+    }
+
+    setInterval(crearNota, 420);
+
+    // Botón de pausa/play
+    let pausado = false;
+    btnToggle.addEventListener('click', () => {
+      pausado = !pausado;
+      escena.classList.toggle('pausado', pausado);
+    });
+  </script>
+</body>
+</html>
